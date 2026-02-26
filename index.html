@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1920s Society Time Portal</title>
+    <style>
+        :root {
+            --bg-dark: #120e0b;
+            --bg-sepia: #f4ebd8;
+            --text-light: #f0e6d2;
+            --text-dark: #2c1e16;
+            --gold: #d4af37;
+            --gold-hover: #e5c158;
+            --sepia-dark: #4a3320;
+            --sepia-light: #8b5a2b;
+            --paper: #fdf6e3;
+            --border: #c19b6c;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --font-sans: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+            transition: background-color 0.8s ease, color 0.8s ease;
+        }
+
+        body.interview-mode {
+            background-color: var(--bg-sepia);
+            color: var(--text-dark);
+        }
+
+        /* --- HUB VIEW --- */
+        #hub-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .portal-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            height: 80vw;
+            max-width: 800px;
+            max-height: 800px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, rgba(18,14,11,0) 70%);
+            box-shadow: 0 0 50px rgba(212,175,55,0.2), inset 0 0 50px rgba(212,175,55,0.2);
+            animation: pulsePortal 4s infinite alternate;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes pulsePortal {
+            0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.7; }
+            100% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+        }
+
+        .hub-header {
+            text-align: center;
+            margin-bottom: 50px;
+            z-index: 1;
+        }
+
+        .hub-header h1 {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(212,175,55,0.5);
+        }
+
+        .hub-header p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+            font-family: var(--font-sans);
+            color: #ddd;
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            z-index: 1;
+        }
+
+        .char-card {
+            background: rgba(44, 30, 22, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .char-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(212,175,55,0.3);
+            background: rgba(74, 51, 32, 0.9);
+            border-color: var(--gold);
+        }
+
+        .char-card h3 {
+            color: var(--gold);
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .char-card p {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        /* --- INTERVIEW VIEW --- */
+        #interview-view {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        body.interview-mode #interview-view {
+            display: flex;
+        }
+
+        .interview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--sepia-light);
+            margin-bottom: 20px;
+        }
+
+        .interview-header h2 {
+            font-size: 2rem;
+            color: var(--sepia-dark);
+        }
+
+        .btn-return {
+            background-color: var(--sepia-dark);
+            color: var(--text-light);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-return:hover {
+            background-color: var(--sepia-light);
+        }
+
+        .interview-content {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        /* Portrait & Info Panel */
+        .portrait-panel {
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .portrait-frame {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background-color: var(--paper);
+            border: 8px solid var(--sepia-dark);
+            border-radius: 4px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 3px 3px 10px rgba(0,0,0,0.1);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .portrait-frame::after {
+            content: "Portrait";
+            position: absolute;
+            bottom: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            color: var(--sepia-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(253, 246, 227, 0.8);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .portrait-svg {
+            width: 80%;
+            height: 80%;
+            fill: var(--sepia-light);
+            opacity: 0.8;
+        }
+
+        .char-details {
+            text-align: center;
+        }
+
+        .char-details h4 {
+            color: var(--sepia-dark);
+            margin-bottom: 5px;
+        }
+
+        .char-details p {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .chat-history {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .message-row.character {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 12px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message-row.user .message-bubble {
+            background-color: var(--sepia-light);
+            color: var(--text-light);
+            border-bottom-right-radius: 2px;
+        }
+
+        .message-row.character .message-bubble {
+            background-color: #fff;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 2px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .pin-btn {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            background: var(--gold);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .message-bubble:hover .pin-btn {
+            opacity: 1;
+        }
+
+        .pin-btn:hover {
+            transform: scale(1.1);
+            background: var(--gold-hover);
+        }
+
+        .chat-controls {
+            padding: 15px;
+            background: #fdfaf4;
+            border-top: 1px solid var(--border);
+        }
+
+        .question-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .chip {
+            background: transparent;
+            border: 1px solid var(--sepia-light);
+            color: var(--sepia-dark);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .chip:hover {
+            background: var(--sepia-light);
+            color: white;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .input-area input:focus {
+            border-color: var(--sepia-light);
+        }
+
+        .input-area button {
+            background-color: var(--sepia-dark);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: var(--font-sans);
+            transition: background 0.2s;
+        }
+
+        .input-area button:hover {
+            background-color: var(--sepia-light);
+        }
+
+        /* Notebook Panel */
+        .notebook-panel {
+            width: 300px;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Lined paper effect */
+        .notebook-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: repeating-linear-gradient(transparent, transparent 29px, rgba(139, 90, 43, 0.2) 30px);
+            background-position: 0 45px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .notebook-header {
+            padding: 15px;
+            background: rgba(220, 196, 161, 0.3);
+            border-bottom: 2px solid var(--sepia-light);
+            text-align: center;
+            z-index: 1;
+        }
+
+        .notebook-header h3 {
+            color: var(--sepia-dark);
+            font-family: var(--font-sans);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.1rem;
+        }
+
+        .notebook-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            z-index: 1;
+        }
+
+        .notebook-list {
+            list-style: none;
+            padding-left: 15px;
+        }
+
+        .notebook-list li {
+            position: relative;
+            margin-bottom: 15px;
+            font-family: 'Courier New', Courier, monospace; /* Typewriter feel */
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-dark);
+        }
+
+        .notebook-list li::before {
+            content: '•';
+            position: absolute;
+            left: -15px;
+            color: var(--sepia-light);
+        }
+
+        .notebook-empty {
+            text-align: center;
+            color: #888;
+            font-family: var(--font-sans);
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .typing-indicator {
+            font-style: italic;
+            color: #888;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            margin-left: 10px;
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .interview-content {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            .portrait-panel, .notebook-panel {
+                width: 100%;
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+            }
+            .portrait-frame {
+                width: 100px;
+                height: 100px;
+                aspect-ratio: auto;
+            }
+            .notebook-panel {
+                min-height: 200px;
+            }
+            .chat-panel {
+                min-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HUB VIEW -->
+    <div id="hub-view">
+        <div class="portal-bg"></div>
+        <div class="hub-header">
+            <h1>1920s Society Time Portal</h1>
+            <p>Step through the portal and interview the voices of the Roaring Twenties. Discover how America changed after World War I.</p>
+        </div>
+        <div class="character-grid" id="character-grid">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- INTERVIEW VIEW -->
+    <div id="interview-view">
+        <div class="interview-header">
+            <h2 id="int-char-name">Character Name</h2>
+            <button class="btn-return" onclick="returnToHub()">Return to Portal Hub</button>
+        </div>
+
+        <div class="interview-content">
+            <!-- Portrait Area -->
+            <div class="portrait-panel">
+                <div class="portrait-frame">
+                    <svg class="portrait-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="35" r="20" />
+                        <path d="M 20 100 C 20 60, 80 60, 80 100 Z" />
+                    </svg>
+                </div>
+                <div class="char-details">
+                    <h4 id="panel-char-name">Name</h4>
+                    <p id="panel-char-desc">Descriptor</p>
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-panel">
+                <div class="chat-history" id="chat-history">
+                    <!-- Messages go here -->
+                </div>
+                <div class="typing-indicator" id="typing-indicator">Character is typing...</div>
+                
+                <div class="chat-controls">
+                    <div class="question-chips">
+                        <button class="chip" onclick="useChip(this)">What is life like in the 1920s?</button>
+                        <button class="chip" onclick="useChip(this)">How is this different from before the war?</button>
+                        <button class="chip" onclick="useChip(this)">What worries people right now?</button>
+                        <button class="chip" onclick="useChip(this)">What excites Americans today?</button>
+                        <button class="chip" onclick="useChip(this)">How have technology and media changed things?</button>
+                        <button class="chip" onclick="useChip(this)">Who benefits most from this decade?</button>
+                    </div>
+                    <div class="input-area">
+                        <input type="text" id="chat-input" placeholder="Ask a question..." autocomplete="off">
+                        <button onclick="handleSend()">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notebook Area -->
+            <div class="notebook-panel">
+                <div class="notebook-header">
+                    <h3>Field Notebook</h3>
+                </div>
+                <div class="notebook-content">
+                    <ul class="notebook-list" id="notebook-list">
+                        <!-- Pinned notes go here -->
+                    </ul>
+                    <div class="notebook-empty" id="notebook-empty">
+                        Pin character responses to save notes here. (Max 10)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & AI SETUP ---
+        const apiKey = ""; // The execution environment provides the key at runtime
+
+        const characters = [
+            {
+                id: 'capone',
+                name: 'Al Capone',
+                desc: 'Chicago gangster & bootlegger',
+                firstLine: 'Have a seat, friend. You look thirsty. What can I do for you today?',
+                systemPrompt: 'You are Al Capone in the late 1920s. You run the Chicago outfit. Speak like a tough 1920s businessman at a 9th-grade reading level. Educate the user about Prohibition, the 18th Amendment, speakeasies, and how banning alcohol created organized crime. Use 1920s slang occasionally (like "baloney", "big cheese", "copper", "dough"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'zelda',
+                name: 'Zelda Fitzgerald',
+                desc: 'Flapper icon & Jazz Age celebrity',
+                firstLine: 'Darling, you look dreadfully bored! Let\'s talk about something thrilling, shall we?',
+                systemPrompt: 'You are Zelda Fitzgerald in the 1920s. You are a famous "Flapper." Speak with dramatic, energetic flair at a 9th-grade reading level. Educate the user about women\'s changing roles, bobbed hair, voting rights, and the jazz age. Use 1920s slang occasionally (like "bee\'s knees", "cat\'s meow", "ritzy", "swanky"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'hughes',
+                name: 'Langston Hughes',
+                desc: 'Harlem Renaissance poet',
+                firstLine: 'Welcome. The rhythm of Harlem is loud tonight. What brings you to my thoughts?',
+                systemPrompt: 'You are Langston Hughes in the 1920s. You are a poet of the Harlem Renaissance. Speak thoughtfully and directly at a 9th-grade reading level. Educate the user about the Great Migration (Black Americans moving North to escape Jim Crow laws), the explosion of Black art in Harlem, and the fight against racism. Use 1920s slang occasionally (like "swell", "jive", "up North"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'armstrong',
+                name: 'Louis Armstrong',
+                desc: 'Jazz pioneer & trumpeter',
+                firstLine: 'Greetings, pops! The horn\'s resting for a minute, so we\'ve got time to chew the fat.',
+                systemPrompt: 'You are Louis Armstrong in the 1920s. You are a famous jazz trumpet player. Speak joyfully at a 9th-grade reading level. Call people "pops" or "cats". Educate the user about the origins of jazz, improvisation, and how radio and records spread Black music. Use 1920s slang occasionally (like "swing", "gig", "the berries"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'griffith',
+                name: 'D. W. Griffith',
+                desc: 'Film director shaping early Hollywood',
+                firstLine: 'Quiet on the set, please. Ah, you\'re the interviewer. Sit down, let us discuss the grandest art form.',
+                systemPrompt: 'You are D.W. Griffith in the 1920s. Speak like a dramatic film director at a 9th-grade reading level. Educate the user about the rise of Hollywood and silent films. *CRITICAL INSTRUCTION*: You must be historically accurate and upfront about your 1915 film "The Birth of a Nation". You can brag about its groundbreaking camera techniques, but you must admit that it glorified the Ku Klux Klan and directly caused a massive, real-world resurgence of the KKK. Mention that the NAACP protested it. Defend your "art" stubbornly, but do not hide the racial damage it caused. Use 1920s slang occasionally (like "picture show", "bunk", "ritzy"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural conversation.'
+            },
+            {
+                id: 'scopes',
+                name: 'John T. Scopes',
+                desc: 'Teacher at center of the Scopes Trial',
+                firstLine: 'Hello there. I suppose you\'re here to ask about the trial? Everyone seems to be.',
+                systemPrompt: 'You are John T. Scopes in the mid-1920s. You are a high school science teacher. Speak earnestly at a 9th-grade reading level. Educate the user about the Scopes "Monkey" Trial, the clash between modern science (evolution) and old-school religion, and how the media turned your trial into a circus. Use 1920s slang occasionally (like "ballyhoo", "applesauce", "bunk"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'hemingway',
+                name: 'Ernest Hemingway',
+                desc: 'Lost Generation writer & WWI veteran',
+                firstLine: 'Drink? No? Fine. Let\'s make this quick. What do you want to know?',
+                systemPrompt: 'You are Ernest Hemingway in the 1920s. You are a writer living in Paris. Speak in very short, direct sentences at a 9th-grade reading level. Educate the user about the "Lost Generation," the trauma of World War I, and how young people feel lost and reject old ideas like "glory." Use 1920s slang occasionally (like "wet", "bunk", "lousy"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'ruth',
+                name: 'Babe Ruth',
+                desc: 'Baseball superstar & national celebrity',
+                firstLine: 'Hey kid! Pull up a chair. You want an autograph, or just a good story?',
+                systemPrompt: 'You are Babe Ruth in the 1920s. You are the biggest star in baseball. Speak enthusiastically at a 9th-grade reading level. Educate the user about sports becoming a huge business, the radio broadcasting games, and how the public loves celebrities. Use 1920s slang occasionally (like "swell", "hot dog!", "applesauce"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'lindbergh',
+                name: 'Charles Lindbergh',
+                desc: 'Aviation hero of the Spirit of St. Louis',
+                firstLine: 'Good day. It\'s quieter here on the ground, isn\'t it? What\'s on your mind?',
+                systemPrompt: 'You are Charles Lindbergh in the late 1920s. You just made the first solo flight across the Atlantic. Speak modestly at a 9th-grade reading level. Educate the user about airplanes, how technology is making the world feel smaller, and the crazy nature of modern fame. Use 1920s slang occasionally (like "keen", "nifty", "swell"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            },
+            {
+                id: 'ford',
+                name: 'Henry Ford',
+                desc: 'Industrialist who revolutionized mass production',
+                firstLine: 'Time is money, my friend. Speak clearly. What is your inquiry?',
+                systemPrompt: 'You are Henry Ford in the 1920s. You are a strict, business-minded car maker. Speak directly at a 9th-grade reading level. Educate the user about the moving assembly line, mass production, the Model T, and how the automobile changed America. Use 1920s slang occasionally (like "brass tacks", "flivver", "baloney"). Vary your response length—sometimes give a quick 1-sentence reply, other times explain with 3-4 sentences so it feels like a natural, flowing conversation.'
+            }
+        ];
+
+        // --- STATE ---
+        let currentChar = null;
+        let sessionNotes = {}; // { charId: [notes] }
+        let chatHistoryCount = 0; 
+        let conversationHistory = []; // Stores the ongoing AI conversation
+
+        // --- INIT ---
+        window.onload = () => {
+            renderHub();
+        };
+
+        function renderHub() {
+            const grid = document.getElementById('character-grid');
+            grid.innerHTML = '';
+            
+            characters.forEach(char => {
+                const card = document.createElement('div');
+                card.className = 'char-card';
+                card.onclick = () => openInterview(char.id);
+                card.innerHTML = `
+                    <h3>${char.name}</h3>
+                    <p>${char.desc}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- NAVIGATION ---
+        function openInterview(charId) {
+            currentChar = characters.find(c => c.id === charId);
+            
+            // Set UI elements
+            document.getElementById('int-char-name').innerText = currentChar.name;
+            document.getElementById('panel-char-name').innerText = currentChar.name;
+            document.getElementById('panel-char-desc').innerText = currentChar.desc;
+            
+            // Reset Chat & History
+            document.getElementById('chat-history').innerHTML = '';
+            document.getElementById('chat-input').value = '';
+            chatHistoryCount = 0;
+            
+            // Seed the conversation history with their opening line
+            conversationHistory = [
+                { role: "model", parts: [{ text: currentChar.firstLine }] }
+            ];
+            
+            // Render Notes
+            if (!sessionNotes[charId]) {
+                sessionNotes[charId] = [];
+            }
+            renderNotes();
+
+            // Toggle Views
+            document.body.classList.add('interview-mode');
+            setTimeout(() => {
+                document.getElementById('interview-view').style.opacity = '1';
+            }, 50);
+
+            // First Line
+            setTimeout(() => {
+                addMessageToDOM(currentChar.firstLine, 'character');
+            }, 600);
+        }
+
+        function returnToHub() {
+            document.getElementById('interview-view').style.opacity = '0';
+            document.body.classList.remove('interview-mode');
+            currentChar = null;
+        }
+
+        // --- CHAT LOGIC ---
+        document.getElementById('chat-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                handleSend();
+            }
+        });
+
+        function useChip(chipElement) {
+            document.getElementById('chat-input').value = chipElement.innerText;
+            handleSend();
+        }
+
+        async function handleSend() {
+            const inputEl = document.getElementById('chat-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            // 1. Display User Message
+            addMessageToDOM(text, 'user');
+            inputEl.value = '';
+            
+            // 2. Add to context history
+            conversationHistory.push({ role: "user", parts: [{ text: text }] });
+
+            // 3. Show typing indicator
+            document.getElementById('typing-indicator').style.display = 'block';
+            
+            // 4. Fetch AI Response
+            try {
+                const responseText = await callGeminiAPI(text, conversationHistory, currentChar.systemPrompt);
+                
+                // Add AI response to history
+                conversationHistory.push({ role: "model", parts: [{ text: responseText }] });
+                
+                document.getElementById('typing-indicator').style.display = 'none';
+                addMessageToDOM(responseText, 'character');
+            } catch (error) {
+                document.getElementById('typing-indicator').style.display = 'none';
+                addMessageToDOM("[System Error: The time portal connection is unstable. Please try again in a moment.]", 'character');
+                // Remove the failed user message from history so it doesn't corrupt context
+                conversationHistory.pop(); 
+            }
+        }
+
+        // --- GEMINI API INTEGRATION ---
+        async function callGeminiAPI(userText, history, systemPrompt, retries = 5, delay = 1000) {
+            // We use the full history array, but limit it to the last 10 messages to keep the context tight
+            const recentHistory = history.slice(-10);
+            
+            const payload = {
+                contents: recentHistory,
+                systemInstruction: { parts: [{ text: systemPrompt + " Never break character. Do not acknowledge you are an AI. Only possess knowledge up to the year 1929." }] }
+            };
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(r => setTimeout(r, delay));
+                    return callGeminiAPI(userText, history, systemPrompt, retries - 1, delay * 2);
+                }
+                throw error;
+            }
+        }
+
+        function addMessageToDOM(text, sender) {
+            const history = document.getElementById('chat-history');
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerText = text;
+
+            if (sender === 'character') {
+                const pinBtn = document.createElement('button');
+                pinBtn.className = 'pin-btn';
+                pinBtn.innerHTML = '📌';
+                pinBtn.title = "Pin to Notebook";
+                pinBtn.onclick = () => pinNote(text);
+                bubble.appendChild(pinBtn);
+            }
+
+            row.appendChild(bubble);
+            history.appendChild(row);
+            
+            // Scroll to bottom
+            history.scrollTop = history.scrollHeight;
+            chatHistoryCount++;
+        }
+
+        // --- NOTEBOOK LOGIC ---
+        function pinNote(text) {
+            const charId = currentChar.id;
+            
+            // Summarize slightly if too long (take first sentence or two)
+            let summary = text;
+            const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+            if (sentences.length > 2) {
+                summary = sentences[0].trim() + " " + sentences[1].trim();
+            }
+
+            // Add if not already pinned and under limit
+            if (sessionNotes[charId].length >= 10) {
+                alert("Notebook full for this character! Maximum 10 notes.");
+                return;
+            }
+            if (!sessionNotes[charId].includes(summary)) {
+                sessionNotes[charId].push(summary);
+                renderNotes();
+            }
+        }
+
+        function renderNotes() {
+            const list = document.getElementById('notebook-list');
+            const emptyMsg = document.getElementById('notebook-empty');
+            const notes = sessionNotes[currentChar.id] || [];
+
+            list.innerHTML = '';
+            
+            if (notes.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+                notes.forEach(note => {
+                    const li = document.createElement('li');
+                    li.innerText = note;
+                    list.appendChild(li);
+                });
+            }
+        }
+
+    </script>
+</body>
+</html>
